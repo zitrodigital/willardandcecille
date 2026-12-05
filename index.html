@@ -53,6 +53,9 @@
       overflow-x: hidden;
     }
 
+    /* Para hindi matakpan ng sticky nav ang mga section heading */
+    section[id], #invitation-card { scroll-margin-top: 72px; }
+
     .citrus-pattern {
       background-image: radial-gradient(rgba(229, 122, 56, 0.09) 1px, transparent 0);
       background-size: 24px 24px;
@@ -348,9 +351,26 @@
         </a>
         <button
           type="button"
-          id="reopen-splash-btn-mobile"
-          class="px-3 py-1.5 rounded-full border border-citrus-orange/45 text-citrus-charcoal hover:border-citrus-orange hover:text-citrus-orange text-[10px] font-semibold uppercase tracking-wider cursor-pointer"
+          id="menu-toggle-btn"
+          aria-label="Open menu"
+          aria-expanded="false"
+          aria-controls="mobile-menu"
+          class="w-9 h-9 flex items-center justify-center rounded-full border border-citrus-orange/45 text-citrus-charcoal cursor-pointer"
         >
+          <svg id="menu-icon-open" class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" d="M4 7h16M4 12h16M4 17h16"/></svg>
+          <svg id="menu-icon-close" class="w-5 h-5 hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" d="M6 6l12 12M18 6L6 18"/></svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- Mobile dropdown menu -->
+    <div id="mobile-menu" class="hidden sm:hidden border-t border-citrus-orange/15 bg-citrus-cream/95">
+      <div class="shell-90 py-3 flex flex-col text-xs font-medium uppercase tracking-[0.16em] text-citrus-charcoal">
+        <a href="#invitation-card" class="mobile-link py-3 border-b border-citrus-orange/10">Invitation</a>
+        <a href="#details" class="mobile-link py-3 border-b border-citrus-orange/10">Venues</a>
+        <a href="#entourage" class="mobile-link py-3 border-b border-citrus-orange/10">Entourage</a>
+        <a href="#gifts-attire" class="mobile-link py-3 border-b border-citrus-orange/10">Gifts &amp; Attire</a>
+        <button type="button" id="reopen-splash-btn-mobile" class="py-3 text-left uppercase tracking-[0.16em] cursor-pointer">
           Splash Screen
         </button>
       </div>
@@ -771,6 +791,23 @@
         void splashScreen.offsetWidth;
         splashScreen.classList.add('splash-closing');
       }
+
+      // Mobile hamburger menu
+      const menuBtn = document.getElementById('menu-toggle-btn');
+      const mobileMenu = document.getElementById('mobile-menu');
+      const iconOpen = document.getElementById('menu-icon-open');
+      const iconClose = document.getElementById('menu-icon-close');
+
+      function setMenu(open) {
+        mobileMenu.classList.toggle('hidden', !open);
+        iconOpen.classList.toggle('hidden', open);
+        iconClose.classList.toggle('hidden', !open);
+        menuBtn.setAttribute('aria-expanded', String(open));
+      }
+
+      menuBtn.addEventListener('click', () => setMenu(mobileMenu.classList.contains('hidden')));
+      document.querySelectorAll('.mobile-link').forEach((a) => a.addEventListener('click', () => setMenu(false)));
+      if (reopenSplashBtnMobile) reopenSplashBtnMobile.addEventListener('click', () => setMenu(false));
 
       enterSiteBtn.addEventListener('click', triggerSplashOpen);
       if (reopenSplashBtn) reopenSplashBtn.addEventListener('click', triggerSplashClose);
